@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Валентинка для Вики ❤️</title>
+<style>
+body{
+ margin:0; height:100vh; overflow:hidden;
+ background:linear-gradient(#fff,#ffe6f0);
+ font-family:"Georgia", serif;
+ position:relative;
+}
+
+/* Стартовое сердце */
+#start{
+ position:absolute; top:50%; left:50%;
+ transform:translate(-50%,-50%);
+ text-align:center;
+ z-index:9999;
+}
+#hint{ font-size:36px; color:#e6397a; margin-bottom:15px; }
+#heart{ font-size:80px; cursor:pointer; animation:beat 1.5s infinite; }
+@keyframes beat{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+
+/* Сцена после клика */
+#scene{
+ position:absolute; inset:0;
+ display:none;
+ background:linear-gradient(#fce4ec,#ffe6f0);
+}
+
+/* Текст и счетчик */
+#text{
+ position:absolute;
+ left:30px; top:20%;
+ max-width:400px;
+ background:rgba(0,0,0,0.6);
+ color:white;
+ padding:20px; border-radius:16px;
+ display:none;
+ font-size:20px; line-height:1.5;
+}
+#typedText{white-space:pre-wrap;}
+#days{margin-top:10px; font-size:18px; opacity:0.9;}
+
+/* Альбом с фото */
+#album{
+ position:absolute; top:50%; left:50%;
+ transform:translate(-50%,-50%);
+ width:300px; height:300px;
+ overflow:hidden;
+ border-radius:16px;
+ display:none;
+}
+#album img{
+ width:100%; height:100%; display:none;
+ object-fit:cover;
+ border-radius:16px;
+}
+#album img.active{ display:block; }
+
+/* Кнопки листания */
+#album button{
+ position:absolute; top:50%;
+ transform:translateY(-50%);
+ background:rgba(255,255,255,0.6);
+ border:none; font-size:24px; cursor:pointer; padding:5px 10px;
+ z-index:10;
+}
+#prev{ left:5px; }
+#next{ right:5px; }
+
+</style>
+</head>
+<body>
+
+<div id="start">
+ <div id="hint">Солнце, нажми сюда ⭐</div>
+ <div id="heart">❤️</div>
+</div>
+
+<div id="scene">
+ <div id="text">
+   <div id="typedText"></div>
+   <div id="days"></div>
+ </div>
+
+ <div id="album">
+   <img src="1.jpg" class="slide active">
+   <img src="2.jpg" class="slide">
+   <img src="3.jpg" class="slide"> 
+   <img src="4.jpg" class="slide">
+   <img src="5.jpg" class="slide">
+   <img src="6.jpg" class="slide">
+   <img src="7.jpg" class="slide">
+   <img src="8.jpg" class="slide">
+   <img src="9.jpg" class="slide">
+   <img src="10.jpg" class="slide">
+   <img src="11.jpg" class="slide">
+   <img src="12.jpg" class="slide">
+   <img src="13.jpg" class="slide">
+   <img src="14.jpg" class="slide">
+   <button id="prev">◀</button>
+   <button id="next">▶</button>
+ </div>
+</div>
+
+<script>
+const heart=document.getElementById("heart");
+const start=document.getElementById("start");
+const scene=document.getElementById("scene");
+const text=document.getElementById("text");
+const typedText=document.getElementById("typedText");
+const daysEl=document.getElementById("days");
+const album=document.getElementById("album");
+const slides=document.querySelectorAll("#album img");
+let currentSlide=0;
+let slideInterval;
+
+heart.onclick=()=>{
+ start.style.display="none";
+ scene.style.display="block";
+
+ // Показываем текст
+ text.style.display="block";
+ typeText();
+
+ // Показываем альбом с фото
+ album.style.display="block";
+
+ // Запускаем автоперелистывание каждые 3 секунды
+ slideInterval=setInterval(nextSlide,3000);
+
+ // Счётчик дней
+ updateDays();
+};
+
+// Медленная печать текста (примерно 5 секунд)
+function typeText(){
+ const message=`Родная, с Днём Святого Валентина ❤️
+Я люблю тебя безумно и всегда буду рядом,
+всегда поддержу и утешу когда тебе будет тяжело
+или грустно и буду вместе с тобой смеяться
+когда будет весело, да много косячу конечно не 
+спорю и не скрываю этого но это не отменяет того что я тебя любил люблю и буду любить ❤️`;
+ let i=0;
+ const totalTime=5000; // 5 секунд
+ const interval = totalTime/message.length; // миллисекунд на один символ
+ function typing(){
+   if(i<message.length){
+     typedText.textContent += message.charAt(i);
+     i++;
+     setTimeout(typing, interval);
+   }
+ }
+ typing();
+}
+
+// Счётчик дней
+function updateDays(){
+ const startDate=new Date("2025-09-17T00:00:00");
+ function tick(){
+   const now=new Date();
+   const diff=now-startDate;
+   const days=Math.floor(diff/(1000*60*60*24));
+   const hours=Math.floor((diff/(1000*60*60))%24);
+   const minutes=Math.floor((diff/(1000*60))%60);
+   const seconds=Math.floor((diff/1000)%60);
+   daysEl.textContent=`Мы вместе уже ${days} дней ${hours} часов ${minutes} минут ${seconds} секунд ❤️`;
+ }
+ tick();
+ setInterval(tick,1000);
+}
+
+// Слайдер
+function nextSlide(){
+ slides[currentSlide].classList.remove("active");
+ currentSlide=(currentSlide+1)%slides.length;
+ slides[currentSlide].classList.add("active");
+}
+function prevSlide(){
+ slides[currentSlide].classList.remove("active");
+ currentSlide=(currentSlide-1+slides.length)%slides.length;
+ slides[currentSlide].classList.add("active");
+}
+
+document.getElementById("next").onclick=()=>{
+ clearInterval(slideInterval); // если нажали, автоперелистывание перезапустится
+ nextSlide();
+ slideInterval=setInterval(nextSlide,3000);
+}
+document.getElementById("prev").onclick=()=>{
+ clearInterval(slideInterval);
+ prevSlide();
+ slideInterval=setInterval(nextSlide,3000);
+}
+
+</script>
+</body>
+</html>
+
+
+
